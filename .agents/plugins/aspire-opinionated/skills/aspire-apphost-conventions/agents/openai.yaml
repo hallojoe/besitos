@@ -1,6 +1,0 @@
-interface:
-  display_name: "Aspire AppHost Conventions"
-  short_description: "Structure C# AppHost resource declarations."
-  default_prompt: "Use $aspire-apphost-conventions to add this C# Aspire AppHost resource."
-policy:
-  allow_implicit_invocation: true

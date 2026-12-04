@@ -13,3 +13,22 @@
 .playwright-cli/
 .sonarqube/
 **/__pycache__/
+
+
+# APM dependencies
+apm_modules/
+
+# Downloaded dependencies and machine-local APM state.
+/apm_modules/
+/.apm-local/
+
+# Generated agent skills, plugins and local configuration.
+# Keep team-authored APM content in .apm/, not these output folders.
+/.agents/
+/.claude/
+/.codex/
+/.github/copilot/
+
+
+# APM dependencies
+apm_modules/

@@ -1,0 +1,122 @@
+name: Publish selected Besitos packages
+description: Verify packages, stage an exact selection, and publish to NuGet.org and GitHub Packages.
+inputs:
+  package:
+    description: Exact package ID, or all.
+    required: true
+  version:
+    description: Package version resolved from the release tag or supplied for a manual run.
+    required: true
+  registry:
+    description: both, nuget, or github.
+    required: true
+  dry-run:
+    description: Build and validate without registry authentication or publication.
+    required: true
+  nuget-user:
+    description: NuGet.org profile name for trusted publishing.
+    required: false
+  github-token:
+    description: Repository GITHUB_TOKEN with packages write permission.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Check publication inputs
+      shell: bash
+      env:
+        PACKAGE: ${{ inputs.package }}
+        VERSION: ${{ inputs.version }}
+        REGISTRY: ${{ inputs.registry }}
+        DRY_RUN: ${{ inputs.dry-run }}
+        NUGET_USER: ${{ inputs.nuget-user }}
+      run: |
+        case "$REGISTRY" in both|nuget|github) ;; *) exit 1 ;; esac
+        case "$DRY_RUN" in true|false) ;; *) exit 1 ;; esac
+        if [[ "$DRY_RUN" == 'false' && "$REGISTRY" != 'github' && -z "$NUGET_USER" ]]; then
+          echo 'Set the NUGET_USER repository or package-publishing environment variable.' >&2
+          exit 1
+        fi
+        python3 scripts/prepare-publication.py --package "$PACKAGE" --version "$VERSION" --check-only
+    - uses: actions/setup-dotnet@v4
+      with:
+        global-json-file: global.json
+    - name: Build release binaries
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: dotnet build Besitos.slnx -c Release -p:ContinuousIntegrationBuild=true -p:Version="$VERSION" -p:PackageVersion="$VERSION"
+    - name: Test release binaries without external services
+      shell: bash
+      run: dotnet test src/Besitos.Tests -c Release --no-build
+    - name: Pack libraries and test an isolated consumer
+      shell: bash
+      env:
+        ContinuousIntegrationBuild: 'true'
+        VERSION: ${{ inputs.version }}
+      run: python3 scripts/verify-packages.py --version "$VERSION"
+    - name: Stage selected packages
+      shell: bash
+      env:
+        PACKAGE: ${{ inputs.package }}
+        VERSION: ${{ inputs.version }}
+      run: python3 scripts/prepare-publication.py --package "$PACKAGE" --version "$VERSION"
+    - name: Retain exact publication artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: packages-${{ inputs.package }}-${{ inputs.version }}
+        path: .artifacts/publish/
+        if-no-files-found: error
+        include-hidden-files: true
+        retention-days: 30
+    - name: NuGet.org trusted publishing login
+      if: inputs.dry-run != 'true' && inputs.registry != 'github'
+      uses: NuGet/login@v1
+      id: nuget-login
+      with:
+        user: ${{ inputs.nuget-user }}
+    - name: Publish to NuGet.org
+      id: push-nuget
+      if: inputs.dry-run != 'true' && inputs.registry != 'github'
+      shell: bash
+      env:
+        PUBLISH_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+      run: bash scripts/push-packages.sh nuget
+    - name: Publish to GitHub Packages
+      id: push-github
+      if: inputs.dry-run != 'true' && inputs.registry != 'nuget'
+      shell: bash
+      env:
+        PUBLISH_API_KEY: ${{ inputs.github-token }}
+      run: bash scripts/push-packages.sh github
+    - name: Verify published NuGet payloads
+      if: ${{ !cancelled() && steps.push-nuget.outcome == 'success' }}
+      shell: bash
+      run: python3 scripts/verify-publication.py --registry nuget --timeout 900
+    - name: Verify published GitHub payloads
+      if: ${{ !cancelled() && steps.push-github.outcome == 'success' }}
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: python3 scripts/verify-publication.py --registry github
+    - name: Retain registry verification reports
+      if: always() && inputs.dry-run != 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: publication-proof-${{ inputs.package }}-${{ inputs.version }}
+        path: .artifacts/publish/verification-*.json
+        if-no-files-found: warn
+        include-hidden-files: true
+        retention-days: 30
+    - name: Publication summary
+      shell: bash
+      env:
+        PACKAGE: ${{ inputs.package }}
+        VERSION: ${{ inputs.version }}
+        REGISTRY: ${{ inputs.registry }}
+        DRY_RUN: ${{ inputs.dry-run }}
+      run: |
+        {
+          printf 'Package selection: `%s`\n\nVersion: `%s`\n\nRegistry: `%s`\n\nDry run: `%s`\n\n' "$PACKAGE" "$VERSION" "$REGISTRY" "$DRY_RUN"
+          printf 'The artifact contains the package files, symbols, and a SHA-256 manifest.\n'
+        } >> "$GITHUB_STEP_SUMMARY"

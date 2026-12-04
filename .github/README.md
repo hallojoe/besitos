@@ -9,3 +9,4 @@
 - [Tests and measurements](docs/verification.md): evidence, reproduction, and limits.
 - [Design decisions](docs/architecture.md): project boundaries and event delivery.
 - [Improvement priorities](docs/improvement-priorities.md): completed refactoring and ordered production improvements.
+- [Package publishing](docs/package-publishing.md) covers registry setup, release tags, and manual dry runs.

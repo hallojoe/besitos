@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+from build_output import assembly_path
 import secrets
 import signal
 import socket
@@ -25,7 +26,7 @@ url=f'http://localhost:{web_port}'
 
 def launch(name,env,listen):
     log=open(root/f'.artifacts/console-check-{name}-{len(logs)}.log','w');logs.append(log)
-    process=subprocess.Popen(['dotnet',str(root/f'src/Besitos.Demo.{name}/bin/Debug/net11.0/Besitos.Demo.{name}.dll'),'--urls',listen],
+    process=subprocess.Popen(['dotnet',str(assembly_path(f'Besitos.Demo.{name}')),'--urls',listen],
         cwd=root/f'src/Besitos.Demo.{name}',env=env,stdout=log,stderr=subprocess.STDOUT)
     processes.append(process);return process
 

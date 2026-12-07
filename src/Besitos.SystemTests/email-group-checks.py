@@ -7,6 +7,7 @@ import itertools
 import json
 import os
 from pathlib import Path
+from build_output import assembly_path
 import secrets
 import socket
 import subprocess
@@ -47,7 +48,7 @@ def wait(predicate, seconds=45):
 
 def launch(project, env, listen):
     log = open(ROOT / f'.artifacts/email-{project}-{len(logs)}.log', 'w'); logs.append(log)
-    process = subprocess.Popen(['dotnet', str(ROOT / f'src/Besitos.Demo.{project}/bin/Debug/net11.0/Besitos.Demo.{project}.dll'), '--urls', listen],
+    process = subprocess.Popen(['dotnet', str(assembly_path(f'Besitos.Demo.{project}')), '--urls', listen],
                                cwd=ROOT / f'src/Besitos.Demo.{project}', env=os.environ | env, stdout=log, stderr=subprocess.STDOUT)
     processes.append(process)
     wait(lambda: request(listen + '/health'))

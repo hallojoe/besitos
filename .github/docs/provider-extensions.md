@@ -1,6 +1,6 @@
 # Provider registration and migration
 
-The solution targets .NET 11. The refactor does not require preview language features.
+Besitos libraries target .NET 10 and .NET 11. The refactor does not require preview language features.
 
 ## Register independent stores and groups
 

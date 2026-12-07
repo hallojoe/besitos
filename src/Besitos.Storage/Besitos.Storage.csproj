@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     <ProjectReference Include="../Besitos/Besitos.csproj" />
     <ProjectReference Include="../Besitos.Delivery/Besitos.Delivery.csproj" />
   </ItemGroup>

@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+from build_output import assembly_path
 import secrets
 import socket
 import subprocess
@@ -46,7 +47,7 @@ def launch(project, address, settings):
     log = open(ARTIFACTS / f'catalogue-{project}-{len(logs)}.log', 'w')
     logs.append(log)
     env = os.environ | {'Demo__Key': key, 'ASPNETCORE_ENVIRONMENT': 'Development'} | settings
-    processes.append(subprocess.Popen(['dotnet', str(ROOT / f'src/Besitos.Demo.{project}/bin/Debug/net11.0/Besitos.Demo.{project}.dll'),
+    processes.append(subprocess.Popen(['dotnet', str(assembly_path(f'Besitos.Demo.{project}')),
                                       '--urls', address], cwd=ROOT / f'src/Besitos.Demo.{project}', env=env,
                                      stdout=log, stderr=subprocess.STDOUT))
     wait(lambda: request(address + '/health'))

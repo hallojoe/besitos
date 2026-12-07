@@ -2,11 +2,12 @@
 """Start eight independent initializers against each supplied empty database."""
 import os
 from pathlib import Path
+from build_output import assembly_path
 import subprocess
 import tempfile
 
 root=Path(__file__).resolve().parents[2]
-dll=os.environ.get('BESITOS_BENCHMARK_DLL',str(root/'src/Besitos.Benchmarks/bin/Debug/net11.0/Besitos.Benchmarks.dll'))
+dll=os.environ.get('BESITOS_BENCHMARK_DLL',str(assembly_path('Besitos.Benchmarks')))
 with tempfile.TemporaryDirectory(prefix='besitos-migration-') as directory:
     connections={'sqlite':f'Data Source={Path(directory)/"queue.db"}'}
     for provider in ('postgres','sqlserver'):

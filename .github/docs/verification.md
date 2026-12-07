@@ -40,6 +40,7 @@ BESITOS_BROWSER=1 python3 src/Besitos.SystemTests/console-checks.py
 python3 src/Besitos.SystemTests/cleanup-engines.py
 ```
 
+Set `BESITOS_TEST_FRAMEWORK` to `net10.0` or `net11.0` for system tests. The default is `net11.0`.
 The matrix prefers Podman. Set `CONTAINER_ENGINE=docker` to use Docker.
 It creates private containers with random credentials and ports.
 It tests SQL Server with READ_COMMITTED_SNAPSHOT disabled, then enabled.
@@ -120,7 +121,7 @@ It does not keep an array of all queue items.
 For one smaller run:
 
 ```bash
-dotnet run --project src/Besitos.Benchmarks -- --provider sqlite --count 1000 --concurrency 4
+dotnet run -f net11.0 --project src/Besitos.Benchmarks -- --provider sqlite --count 1000 --concurrency 4
 ```
 
 Set `BESITOS_CONNECTION` for server runs.

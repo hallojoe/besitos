@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><IsTestProject>true</IsTestProject><IsPackable>false</IsPackable></PropertyGroup>
   <ItemGroup>
+    <Using Include="System.Net.Http.Json" />
     <Compile Include="../../examples/IdempotentHandlers.cs" Link="Examples/IdempotentHandlers.cs" />
     <ProjectReference Include="../Besitos.ExtensionFixture/Besitos.ExtensionFixture.csproj" />
     <ProjectReference Include="../Besitos.Sqlite/Besitos.Sqlite.csproj" />

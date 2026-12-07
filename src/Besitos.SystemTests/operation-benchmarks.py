@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+from build_output import assembly_path
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,7 +24,7 @@ output = ROOT / '.artifacts/operation-measurements'
 output.mkdir(exist_ok=True)
 subprocess.run(['dotnet', 'build', 'src/Besitos.Benchmarks', '-c', 'Release', '--nologo'], cwd=ROOT, check=True,
                stdout=subprocess.DEVNULL)
-assembly = ROOT / 'src/Besitos.Benchmarks/bin/Release/net11.0/Besitos.Benchmarks.dll'
+assembly = assembly_path('Besitos.Benchmarks', 'Release')
 for provider in args.providers:
     for concurrency in args.concurrency:
         for repeat in range(args.repeats):

@@ -34,7 +34,7 @@ The [protected email handler](.github/docs/protected-email.md) records recipient
 
 ![Besitos queue console](.github/assets/console.png)
 
-Built for .NET 11. Designed for backlogs up to 100,000 items.
+Supports .NET 10 and .NET 11. Designed for backlogs up to 100,000 items.
 [Measured results](.github/docs/verification.md) describe the tested environment and limits.
 
 ### Queue groups, email, and benchmark views

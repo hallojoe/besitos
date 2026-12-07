@@ -1,6 +1,8 @@
 using Besitos.Demo.AppHost;
 
 var builder = DistributedApplication.CreateBuilder(args);
+// Aspire resolves each demo launch command through MSBuild.
+Environment.SetEnvironmentVariable("TargetFramework", builder.Configuration["DemoFramework"] ?? "net11.0");
 var key = builder.AddDemoKey();
 var console = builder.AddQueueConsole(key);
 var mailpit = builder.AddQueueMailpit(console);

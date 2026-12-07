@@ -4,6 +4,9 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 
+TARGET_FRAMEWORKS = ('net10.0', 'net11.0')
+
+
 def validate_version(version):
     number = r'(?:0|[1-9][0-9]*)'
     match = re.fullmatch(rf'{number}\.{number}\.{number}(?:-([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*))?', version)
@@ -34,8 +37,10 @@ def check_archive(path, package_id, version):
         if (actual_id, actual_version) != (package_id, version):
             raise ValueError(f'Package metadata mismatch: {path.name}')
         extension = 'pdb' if path.suffix == '.snupkg' else 'dll'
-        if f'lib/net11.0/{package_id}.{extension}' not in archive.namelist():
-            raise ValueError(f'Missing library payload in {path.name}')
+        for framework in TARGET_FRAMEWORKS:
+            payload = f'lib/{framework}/{package_id}.{extension}'
+            if payload not in archive.namelist():
+                raise ValueError(f'Missing {payload} in {path.name}')
         for dependency in spec.findall('.//{*}dependency'):
             if dependency.get('id', '').startswith('Besitos') and dependency.get('version') != version:
                 raise ValueError(f'Package dependency version mismatch: {path.name}, {dependency.get("id")}')

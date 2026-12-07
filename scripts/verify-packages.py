@@ -7,7 +7,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from xml.sax.saxutils import quoteattr
 
-from package_version import PACKAGE_DESCRIPTIONS, check_archive, package_projects, validate_version
+from package_version import PACKAGE_DESCRIPTIONS, TARGET_FRAMEWORKS, check_archive, package_projects, validate_version
 
 
 def pack(root, output, version):
@@ -36,7 +36,7 @@ def test_consumer(root, packages, version, work):
     )
     (work / 'Consumer.csproj').write_text(f'''<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <TargetFrameworks>{';'.join(TARGET_FRAMEWORKS)}</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -60,8 +60,9 @@ def test_consumer(root, packages, version, work):
 ''')
     env = dict(os.environ, NUGET_PACKAGES=str(work / 'cache'))
     subprocess.run(['dotnet', 'restore', 'Consumer.csproj', '--configfile', 'NuGet.Config'], cwd=work, env=env, check=True)
-    subprocess.run(['dotnet', 'run', '--project', 'Consumer.csproj', '-c', 'Release', '--no-restore',
-                    '--', version, *PACKAGE_DESCRIPTIONS], cwd=work, env=env, check=True)
+    for framework in TARGET_FRAMEWORKS:
+        subprocess.run(['dotnet', 'run', '--project', 'Consumer.csproj', '-c', 'Release', '-f', framework,
+                        '--no-restore', '--', version, *PACKAGE_DESCRIPTIONS], cwd=work, env=env, check=True)
 
 
 if __name__ == '__main__':

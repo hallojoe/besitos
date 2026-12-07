@@ -40,6 +40,7 @@ runs:
         python3 scripts/prepare-publication.py --package "$PACKAGE" --version "$VERSION" --check-only
     - uses: actions/setup-dotnet@v4
       with:
+        dotnet-version: 10.0.x
         global-json-file: global.json
     - name: Build release binaries
       shell: bash

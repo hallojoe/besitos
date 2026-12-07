@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from build_output import assembly_path
 import platform
 import subprocess
 import uuid
@@ -45,7 +46,7 @@ for provider in ('sqlite', 'postgres', 'sqlserver', 'azurestorage'):
             database = root / '.artifacts' / (queue + '.db')
             env = os.environ | {'BESITOS_CONNECTION': f'Data Source={database}' if provider == 'sqlite' else settings[f'{provider}Connection'],
                                 'BESITOS_AZURITE_VERSION': settings['azuriteVersion']}
-            command = ['dotnet', str(root / 'src/Besitos.Benchmarks/bin/Release/net11.0/Besitos.Benchmarks.dll'),
+            command = ['dotnet', str(assembly_path('Besitos.Benchmarks', 'Release')),
                        '--provider', provider, '--count', '1000', '--concurrency', str(concurrency), '--batch-size', '100', '--queue', queue]
             try:
                 completed = subprocess.run(command, cwd=root, env=env, capture_output=True, text=True, timeout=600)

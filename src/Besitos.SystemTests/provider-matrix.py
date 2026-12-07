@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run real-engine contracts in private, disposable containers. Requires podman or docker."""
+from build_output import TARGET_FRAMEWORK
 from azure_storage_fixture import start as start_azurite
 import json
 import os
@@ -60,11 +61,11 @@ try:
         with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w') as file:
             json.dump(azure | {'engine': engine, 'postgres': pg, 'sqlserver': sql, 'password': password,
                 'postgresConnection': env['BESITOS_TEST_POSTGRES'], 'sqlserverConnection': env['BESITOS_TEST_SQLSERVER']}, file)
-    run(['dotnet', 'build', 'src/Besitos.Benchmarks', '--nologo'], cwd=ROOT)
+    run(['dotnet', 'build', 'src/Besitos.Benchmarks', '-f', TARGET_FRAMEWORK, '--nologo'], cwd=ROOT)
     run(['python3', 'src/Besitos.SystemTests/migration-race.py'], cwd=ROOT, env=env)
-    run(['dotnet', 'test', 'src/Besitos.Tests', *test_filter, '--logger', 'trx;LogFileName=providers-read-committed.trx', '--results-directory', str(artifacts)], cwd=ROOT, env=env)
+    run(['dotnet', 'test', 'src/Besitos.Tests', '-f', TARGET_FRAMEWORK, *test_filter, '--logger', f'trx;LogFileName=providers-read-committed-{TARGET_FRAMEWORK}.trx', '--results-directory', str(artifacts)], cwd=ROOT, env=env)
     run(sqlcmd('ALTER DATABASE besitos SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE;'), env=env, stdout=subprocess.DEVNULL)
-    run(['dotnet', 'test', 'src/Besitos.Tests', *test_filter, '--no-build', '--logger', 'trx;LogFileName=providers-rcsi.trx', '--results-directory', str(artifacts)], cwd=ROOT, env=env)
+    run(['dotnet', 'test', 'src/Besitos.Tests', '-f', TARGET_FRAMEWORK, *test_filter, '--no-build', '--logger', f'trx;LogFileName=providers-rcsi-{TARGET_FRAMEWORK}.trx', '--results-directory', str(artifacts)], cwd=ROOT, env=env)
 
 finally:
     if os.environ.get('BESITOS_KEEP_TEST_CONTAINERS') != '1' or not credential_file.exists():

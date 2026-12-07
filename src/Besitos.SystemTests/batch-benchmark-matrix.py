@@ -6,6 +6,7 @@ from measurement_environment import collect
 from azure_storage_fixture import remove_queue as remove_azure_queue
 import os
 from pathlib import Path
+from build_output import assembly_path
 import re
 import sqlite3
 import subprocess
@@ -51,7 +52,7 @@ for provider in ('sqlite','postgres','sqlserver','azurestorage'):
             env=os.environ|{'BESITOS_CONNECTION':f'Data Source={database}' if provider=='sqlite' else settings[provider+'Connection']}
             if provider=='azurestorage':env['BESITOS_AZURITE_VERSION']=settings['azuriteVersion']
             with path.open('w') as handle:
-                subprocess.run(['dotnet',str(root/'src/Besitos.Benchmarks/bin/Debug/net11.0/Besitos.Benchmarks.dll'),
+                subprocess.run(['dotnet',str(assembly_path('Besitos.Benchmarks')),
                     '--provider',provider,'--count','100000','--allow-100k','--concurrency','4','--batch-size',str(size),
                     '--mode',mode,'--queue',queue],cwd=root,env=env,stdout=handle,check=True)
             result=json.loads(path.read_text())

@@ -117,7 +117,7 @@ Add `--browser` when `playwright-cli` and its browser are installed.
 For a configured external connection, use:
 
 ```bash
-dotnet run --project src/Besitos.Benchmarks -- --provider azurestorage --count 1000 --concurrency 4
+dotnet run -f net11.0 --project src/Besitos.Benchmarks -- --provider azurestorage --count 1000 --concurrency 4
 ```
 
 Set `BESITOS_CONNECTION` through the environment.

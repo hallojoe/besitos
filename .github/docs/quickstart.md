@@ -3,6 +3,7 @@
 ## Prerequisites
 
 Use .NET SDK 11.0.100 and Aspire CLI 17.0.0.
+Install the ASP.NET Core 10 runtime to run the .NET 10 tests.
 Use Docker or rootless Podman for the server databases and database UIs.
 SQL Server containers require Linux x86-64. Use an external SQL Server on unsupported hosts.
 SQLite needs a local writable directory. Do not use a network filesystem.
@@ -16,6 +17,7 @@ dotnet build Besitos.slnx
 aspire start --apphost src/Besitos.Demo.AppHost/Besitos.Demo.AppHost.csproj --launch-profile http
 ```
 
+The Aspire AppHost uses .NET 11. To run its console and workers on .NET 10, set `DemoFramework=net10.0`.
 For Podman, prefix the Aspire command with `ASPIRE_CONTAINER_RUNTIME=podman`.
 The HTTP profile is for local development. The HTTPS profile uses the local development certificate.
 
@@ -158,13 +160,13 @@ export Demo__WebUrl=http://127.0.0.1:5210
 export Queue__Provider=sqlite
 export ConnectionStrings__queue="Data Source=$PWD/.data/standalone.db"
 
-dotnet run --project src/Besitos.Demo.Web -- --urls http://127.0.0.1:5210
+dotnet run -f net11.0 --project src/Besitos.Demo.Web -- --urls http://127.0.0.1:5210
 ```
 
 In another terminal, set the same variables and secret, then start the worker:
 
 ```bash
-dotnet run --project src/Besitos.Demo.Worker -- --urls http://127.0.0.1:5211
+dotnet run -f net11.0 --project src/Besitos.Demo.Worker -- --urls http://127.0.0.1:5211
 ```
 
 The console defaults to worker ports 5211, 5212, and 5213.
@@ -175,7 +177,7 @@ Use `ConnectionStrings__queue` for external databases too.
 Run a second worker against the same store and named queue:
 
 ```bash
-Worker__AutoProcess=true dotnet run --project src/Besitos.Demo.Worker -- --urls http://127.0.0.1:5214
+Worker__AutoProcess=true dotnet run -f net11.0 --project src/Besitos.Demo.Worker -- --urls http://127.0.0.1:5214
 ```
 
 Each process has its own X loops. Each process must use a different HTTP port.

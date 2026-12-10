@@ -70,6 +70,7 @@ await host.RunAsync();
 For PostgreSQL, use `NpgsqlConnection` and `EmailJournalProvider.Postgres`.
 For SQL Server, use `SqlConnection` and `EmailJournalProvider.SqlServer`.
 The connection factory must return a new, unopened connection each time.
+Journal connections open independently of the caller's transaction. Reservations and acceptance records survive a caller rollback.
 Connections can use the driver's normal pooling.
 An Azure queue can use any supported relational journal. This handler has no Azure Table journal implementation.
 

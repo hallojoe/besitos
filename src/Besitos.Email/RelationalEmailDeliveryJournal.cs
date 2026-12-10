@@ -1,5 +1,7 @@
 using System.Data;
 using System.Data.Common;
+using System.Transactions;
+using IsolationLevel = System.Data.IsolationLevel;
 
 namespace Besitos.Email;
 
@@ -172,6 +174,10 @@ public sealed class RelationalEmailDeliveryJournal(Func<DbConnection> createConn
 
     private async Task<DbConnection> OpenAsync(CancellationToken token)
     {
+        // SMTP acceptance survives a caller rollback. Its journal record must also survive.
+        using var suppression = Transaction.Current is null
+            ? null
+            : new TransactionScope(TransactionScopeOption.Suppress, TransactionScopeAsyncFlowOption.Enabled);
         var connection = createConnection();
         try
         {

@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Transactions;
 using Besitos.Email;
 using Microsoft.Data.SqlClient;
 using Microsoft.Data.Sqlite;
@@ -17,6 +18,53 @@ public sealed class EmailJournalTests
     {
         var journal = new RelationalEmailDeliveryJournal(() => new SqliteConnection("Data Source=:memory:"), EmailJournalProvider.Sqlite);
         await Assert.ThrowsAsync<InvalidOperationException>(() => journal.InitializeAsync());
+    }
+
+    [Theory, MemberData(nameof(Providers))]
+    public async Task CallerRollbackPreservesAcceptedEmailOnReplay(string provider)
+    {
+        await using var fixture = new Fixture(provider);
+        var journal = fixture.Journal();
+        await journal.InitializeAsync();
+        await using var smtp = new EmailTests.SmtpFixture();
+        var options = new ProtectedEmailOptions("email-journal-test");
+        var batch = new ProtectedEmailBatch(Guid.NewGuid(), "Receipt", "Body", [new("one", "one@example.test")]);
+        var sender = new ProtectedMailKitBatchSender(smtp.Options, options, journal);
+
+        using (new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+        {
+            await sender.SendAsync(batch);
+        }
+
+        var restarted = fixture.Journal();
+        await new ProtectedMailKitBatchSender(smtp.Options, options, restarted).SendAsync(batch);
+        Assert.Single(smtp.Messages);
+        var key = ProtectedMailKitBatchSender.BatchKey(options, batch.OperationId);
+        var receipt = Assert.Single(await restarted.ReadAsync(key));
+        Assert.Equal(EmailDeliveryState.Accepted, receipt.State);
+    }
+
+    [Theory, MemberData(nameof(Providers))]
+    public async Task CallerRollbackPreservesPendingReservation(string provider)
+    {
+        await using var fixture = new Fixture(provider);
+        var journal = fixture.Journal();
+        await journal.InitializeAsync();
+        var batch = OperationKey.ForBusiness("email-journal-test", Guid.NewGuid().ToString("N"));
+        var recipient = batch.ForStep("one");
+        await journal.PrepareAsync(batch, new string('A', 64));
+
+        EmailDeliveryClaim first;
+        using (new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+        {
+            first = await journal.TryClaimAsync(batch, recipient);
+        }
+
+        var replay = await fixture.Journal().TryClaimAsync(batch, recipient);
+        Assert.True(first.Acquired);
+        Assert.False(replay.Acquired);
+        Assert.Equal(EmailDeliveryState.Sending, replay.Record.State);
+        Assert.Equal(first.Record.AttemptId, replay.Record.AttemptId);
     }
 
     [Theory, MemberData(nameof(Providers))]

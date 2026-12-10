@@ -10,25 +10,20 @@ import { docs, guides } from "../lib/site.js";
   <section class="hero">
     <div class="wrap hero-inner">
       <div class="intro">
-        <div class="kicker">
-          <span class="pixel-cluster" aria-hidden="true"></span> QUEUE LIBRARY
-          FOR .NET
-        </div>
         <h1>
-          Small queues.
+          A little queue
           <br />
-          <em>Durable work.</em>
+          <em>for .NET.</em>
         </h1>
         <p>
-          Run reliable background jobs with the storage you already use. Besitos
-          means <em>“many little kisses.”</em>
+          Send a receipt, resize a photo, or run a report. Besitos saves each
+          job in your store until a worker picks it up.
         </p>
         <div class="actions">
           <a class="button primary" href={docs + "quickstart/"}>
-            Get started <Icon name="arrow" size={18} />
+            Run the demo
           </a>
           <a class="button secondary" href={docs}>
-            <Icon name="book" size={17} />
             Read the docs
           </a>
         </div>
@@ -38,7 +33,7 @@ import { docs, guides } from "../lib/site.js";
   </section>
   <div class="storage">
     <div class="wrap storage-inner">
-      <span class="mono">STORAGE PROVIDERS</span>
+      <span class="mono">Works with</span>
       <div class="providers">
         <a href={docs + "storage/#provider-behavior"}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -70,41 +65,29 @@ import { docs, guides } from "../lib/site.js";
     </div>
   </div>
   <section class="wrap guides">
-    <div class="kicker">
-      <span class="dash"></span>DOCUMENTATION
-    </div>
     <div class="section-title">
-      <h2>
-        Explore the guides<span>.</span>
-      </h2>
+      <h2>The guides</h2>
       <a href={docs}>
         All documentation <Icon name="arrow" size={16} />
       </a>
     </div>
-    <div class="cards">
-      {guides.map((g) => (
-        <a class={"card " + g.tone} href={docs + g.slug + "/"}>
-          <span class="card-icon">
-            <Icon name={g.icon} size={25} />
-          </span>
-          <h3>{g.title}</h3>
-          <p>{g.text}</p>
-          <span class="card-action">
-            {g.action}
-            <Icon name="arrow" size={16} />
-          </span>
-        </a>
+    <ul class="guide-list">
+      {guides.map((guide) => (
+        <li>
+          <a href={docs + guide.slug + "/"}>
+            <div>
+              <h3>{guide.title}</h3>
+              <p>{guide.text}</p>
+            </div>
+            <Icon name="arrow" size={20} />
+          </a>
+        </li>
       ))}
-    </div>
+    </ul>
   </section>
   <section class="wrap delivery">
     <div>
-      <div class="kicker">
-        <span class="dash"></span>COMMAND DELIVERY
-      </div>
-      <h2>
-        From queue to worker<span>.</span>
-      </h2>
+      <h2>How a worker gets a job</h2>
       <p>
         Besitos stores each command before a worker claims it. If the worker
         stops, another can recover the expired lease.
@@ -123,7 +106,7 @@ import { docs, guides } from "../lib/site.js";
       </div>
       <Code
         lang="csharp"
-        theme="github-dark"
+        theme="github-light"
         code={String.raw`await queue.EnqueueAsync(new Envelope(
     Command: "receipt.send.v1",
     Payload: "{\"orderId\":42}",

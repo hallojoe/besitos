@@ -1,6 +1,6 @@
 # Use the library
 
-Reference `Queue.Core`, `Queue.Worker`, and the selected provider project.
+Reference `Besitos`, `Besitos.Worker`, and the selected provider project.
 Namespaces start with `Besitos`.
 Use the optional [protected email handler](protected-email.md) for durable SMTP recipient reservations and controlled replay.
 Initialize the store explicitly before starting consumers.

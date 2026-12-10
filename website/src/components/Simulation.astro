@@ -1,0 +1,60 @@
+---
+import Icon from "./Icon.astro";
+import { lanes, home } from "../lib/site.js";
+---
+
+<figure class="simulation" aria-label="Interactive queue simulation">
+  <figcaption class="sim-head">
+    <span class="live">
+      <i></i>
+      <span id="sim-state">Queue simulation</span>
+    </span>
+    <span class="dimension">3D VIEW</span>
+  </figcaption>
+  <div class="stage" id="stage">
+    <img
+      class="poster"
+      src={home + "simulation.webp"}
+      alt="Four queues connect to a worker chip with a coral heart."
+    />
+    <div id="queue-labels" role="group" aria-label="Inspect example queues">
+      {lanes.map((lane) => (
+        <button
+          aria-pressed="false"
+          title={"Inspect the " + lane.name.toLowerCase() + " queue"}
+          class="node-label"
+          style={"--lane:" + lane.color}
+        >
+          {lane.name}
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="sim-tools" hidden>
+    <span class="orbit-tip">
+      <Icon name="orbit" size={15} />
+      <span id="queue-detail" aria-live="polite">
+        Drag to orbit
+      </span>
+    </span>
+    <button id="reset-view" title="Reset view" aria-label="Reset view">
+      <Icon name="rotate" size={15} />
+    </button>
+    <button
+      id="playback"
+      aria-label="Pause simulation"
+      title="Pause simulation"
+    >
+      <span class="pause-icon">
+        <Icon name="pause" size={15} />
+      </span>
+      <span class="play-icon">
+        <Icon name="play" size={15} />
+      </span>
+    </button>
+  </div>
+</figure>
+<script>
+  import { start } from "../lib/simulation.js";
+  start();
+</script>

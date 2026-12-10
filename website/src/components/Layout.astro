@@ -1,0 +1,67 @@
+---
+import "../styles/site.css";
+import Icon from "./Icon.astro";
+import { home, docs, repo } from "../lib/site.js";
+const {
+  title,
+  description = "Besitos adds durable background queues to your .NET application.",
+  section = "docs",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101218" />
+    <meta name="description" content={description} />
+    <title>{title} · Besitos</title>
+    <link rel="icon" href={home + "heart.svg"} type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="mast">
+      <div class="wrap bar">
+        <a class="brand" href={home} aria-label="Besitos home">
+          <img src={home + "heart.svg"} width="30" height="26" alt="" />
+          besitos
+        </a>
+        <nav aria-label="Main navigation">
+          <a
+            href={home}
+            aria-current={section === "overview" ? "page" : undefined}
+          >
+            Overview
+          </a>
+          <a
+            href={docs}
+            aria-current={section === "docs" ? "location" : undefined}
+          >
+            Documentation
+          </a>
+          <a class="git" href={repo} aria-label="Besitos on GitHub">
+            <Icon name="github" size={16} />
+            <span>GitHub</span>
+            <Icon name="external" size={13} />
+          </a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="wrap footer">
+      <a class="brand" href={home}>
+        <img src={home + "heart.svg"} width="18" height="16" alt="" />
+        besitos
+      </a>
+      <span>Many little kisses.</span>
+      <a href={repo}>
+        GitHub <Icon name="external" size={13} />
+      </a>
+    </footer>
+  </body>
+</html>

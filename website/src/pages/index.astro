@@ -1,0 +1,134 @@
+---
+import Layout from "../components/Layout.astro";
+import Icon from "../components/Icon.astro";
+import Simulation from "../components/Simulation.astro";
+import { Code } from "astro:components";
+import { docs, guides } from "../lib/site.js";
+---
+
+<Layout title="Durable queues for .NET" section="overview">
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="intro">
+        <div class="kicker">
+          <span class="pixel-cluster" aria-hidden="true"></span> QUEUE LIBRARY
+          FOR .NET
+        </div>
+        <h1>
+          Small queues.
+          <br />
+          <em>Durable work.</em>
+        </h1>
+        <p>
+          Run reliable background jobs with the storage you already use. Besitos
+          means <em>“many little kisses.”</em>
+        </p>
+        <div class="actions">
+          <a class="button primary" href={docs + "quickstart/"}>
+            Get started <Icon name="arrow" size={18} />
+          </a>
+          <a class="button secondary" href={docs}>
+            <Icon name="book" size={17} />
+            Read the docs
+          </a>
+        </div>
+      </div>
+      <Simulation />
+    </div>
+  </section>
+  <div class="storage">
+    <div class="wrap storage-inner">
+      <span class="mono">STORAGE PROVIDERS</span>
+      <div class="providers">
+        <a href={docs + "storage/#provider-behavior"}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M4 20c2-7 6-13 16-18-1 6-3 10-7 13l1-4-4 6-3 1-3 5z"
+            />
+          </svg>
+          SQLite
+        </a>
+        <a href={docs + "storage/#provider-behavior"}>
+          <Icon name="database" />
+          PostgreSQL
+        </a>
+        <a href={docs + "storage/#provider-behavior"}>
+          <Icon name="layers" />
+          SQL Server
+        </a>
+        <a href={docs + "azure-storage/"}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="m8 3-7 16h6l6-16zm6 0-3 8 4 6-7 4h15z"
+            />
+          </svg>
+          Azure Storage
+        </a>
+      </div>
+    </div>
+  </div>
+  <section class="wrap guides">
+    <div class="kicker">
+      <span class="dash"></span>DOCUMENTATION
+    </div>
+    <div class="section-title">
+      <h2>
+        Explore the guides<span>.</span>
+      </h2>
+      <a href={docs}>
+        All documentation <Icon name="arrow" size={16} />
+      </a>
+    </div>
+    <div class="cards">
+      {guides.map((g) => (
+        <a class={"card " + g.tone} href={docs + g.slug + "/"}>
+          <span class="card-icon">
+            <Icon name={g.icon} size={25} />
+          </span>
+          <h3>{g.title}</h3>
+          <p>{g.text}</p>
+          <span class="card-action">
+            {g.action}
+            <Icon name="arrow" size={16} />
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="wrap delivery">
+    <div>
+      <div class="kicker">
+        <span class="dash"></span>COMMAND DELIVERY
+      </div>
+      <h2>
+        From queue to worker<span>.</span>
+      </h2>
+      <p>
+        Besitos stores each command before a worker claims it. If the worker
+        stops, another can recover the expired lease.
+      </p>
+      <p>
+        Delivery is at least once. Design handlers to accept the same command
+        more than once.
+      </p>
+      <a class="source" href={docs + "idempotent-handlers/"}>
+        Write an idempotent handler <Icon name="arrow" size={15} />
+      </a>
+    </div>
+    <div class="sample">
+      <div class="sample-title">
+        <Icon name="terminal" size={15} /> Enqueue a command <span>C#</span>
+      </div>
+      <Code
+        lang="csharp"
+        theme="github-dark"
+        code={String.raw`await queue.EnqueueAsync(new Envelope(
+    Command: "receipt.send.v1",
+    Payload: "{\"orderId\":42}",
+    PayloadMediaType: "application/json"));`}
+      />
+    </div>
+  </section>
+</Layout>

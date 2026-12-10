@@ -1,0 +1,60 @@
+---
+import Layout from "../../components/Layout.astro";
+import { articles, collections } from "../../lib/documents.js";
+import { docs, repo } from "../../lib/site.js";
+export function getStaticPaths() {
+  return articles.map((article) => ({
+    params: { slug: article.slug },
+    props: { article },
+  }));
+}
+const { article } = Astro.props;
+---
+
+<Layout title={article.title}>
+  <div class="wrap reading">
+    <aside class="guide-nav">
+      <a class="kicker" href={docs}>
+        DOCUMENTATION
+      </a>
+      {collections.map((group) => (
+        <section>
+          <h2>{group.name}</h2>
+          {group.pages.map((page) => (
+            <a
+              href={docs + page.slug + "/"}
+              aria-current={page.slug === article.slug ? "page" : undefined}
+            >
+              {page.title}
+            </a>
+          ))}
+        </section>
+      ))}
+    </aside>
+    <article class="article">
+      <a class="crumb" href={docs}>
+        ← All documentation
+      </a>
+      <h1>{article.title}</h1>
+      {article.sections.length > 0 && (
+        <details class="contents">
+          <summary>On this page</summary>
+          <ul>
+            {article.sections.map((s) => (
+              <li>
+                <a href={"#" + s.id}>{s.label}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <div class="prose" set:html={article.html} />
+      <a
+        class="source"
+        href={repo + "/blob/main/.github/docs/" + article.slug + ".md"}
+      >
+        View source on GitHub ↗
+      </a>
+    </article>
+  </div>
+</Layout>

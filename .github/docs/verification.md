@@ -47,7 +47,7 @@ It tests SQL Server with READ_COMMITTED_SNAPSHOT disabled, then enabled.
 The process checks restart those test databases and kill only worker processes they created.
 The browser check requires `playwright-cli` and its Chromium browser.
 
-The **Verify queue behavior** workflow runs on pushes and pull requests.
+The **Verify queue behavior** workflow runs on pull requests, pushes to `main`, and tag pushes.
 It builds the solution and runs tests without external services.
 It includes SQLite tests and starts no containers.
 

@@ -1,5 +1,12 @@
 # Run Besitos
 
+Clone the repository to run the demo locally.
+
+```bash
+git clone https://github.com/hallojoe/besitos.git
+cd besitos
+```
+
 ## Prerequisites
 
 Use .NET SDK 11.0.100 and Aspire CLI 17.0.0.

@@ -1,0 +1,66 @@
+---
+import Layout from "../../components/Layout.astro";
+import Icon from "../../components/Icon.astro";
+import { collections } from "../../lib/documents.js";
+import { docs } from "../../lib/site.js";
+---
+
+<Layout title="Documentation">
+  <div class="wrap docs-index">
+    <div class="kicker">
+      <span class="dash"></span>DEVELOPER GUIDES
+    </div>
+    <h1>
+      Documentation<span>.</span>
+    </h1>
+    <p>Run your first worker, choose a provider, or look up a queue setting.</p>
+    <label class="filter">
+      <Icon name="search" size={18} />
+      <input
+        id="filter"
+        type="search"
+        placeholder="Find a guide…"
+        aria-label="Find a guide"
+      />
+    </label>
+    <div class="collections">
+      {collections.map((group) => (
+        <section class="collection">
+          <h2>{group.name}</h2>
+          <ul>
+            {group.pages.map((page) => (
+              <li>
+                <a href={docs + page.slug + "/"}>
+                  {page.title}
+                  <Icon name="arrow" size={15} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <p id="no-results" role="status" hidden>
+      No guides match your search.
+    </p>
+  </div>
+</Layout>
+<script>
+  const input = document.querySelector<HTMLInputElement>("#filter")!;
+  input.addEventListener("input", () => {
+    const query = input.value.toLowerCase().trim();
+    let matches = 0;
+    for (const section of document.querySelectorAll<HTMLElement>(
+      ".collection",
+    )) {
+      let count = 0;
+      for (const row of section.querySelectorAll("li")) {
+        row.hidden = !row.textContent.toLowerCase().includes(query);
+        if (!row.hidden) count++;
+      }
+      section.hidden = !count;
+      matches += count;
+    }
+    document.querySelector<HTMLElement>("#no-results")!.hidden = matches > 0;
+  });
+</script>

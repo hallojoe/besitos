@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("inspect four queues, rotate, reset, pause, and resume", async ({
+test("the fixed view supports queue inspection and playback", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -18,11 +18,16 @@ test("inspect four queues, rotate, reset, pause, and resume", async ({
     await expect(page.locator("#queue-detail")).toContainText(task);
   }
   const email = page.getByRole("button", { name: "Email", exact: true });
-  const initial = await email.getAttribute("style");
-  await page.locator("canvas").press("ArrowRight");
-  await expect(email).not.toHaveAttribute("style", initial);
-  await page.getByRole("button", { name: "Reset view" }).click();
-  await expect(page.getByText("Drag to orbit")).toBeVisible();
+  const initial = await email.boundingBox();
+  const stage = await page.locator("#stage").boundingBox();
+  const x = stage.x + stage.width / 2;
+  const y = stage.y + stage.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 65, y + 30, { steps: 5 });
+  await page.mouse.up();
+  expect(await email.boundingBox()).toEqual(initial);
+  await expect(page.locator("canvas")).toHaveCSS("touch-action", "auto");
   await page.getByRole("button", { name: "Pause simulation" }).click();
   await expect(page.getByText("Simulation paused")).toBeVisible();
   await page.getByRole("button", { name: "Play simulation" }).click();
@@ -79,7 +84,7 @@ test("visitors without WebGL can view the diagram and open the demo guide", asyn
   expect(await poster.evaluate((image) => image.naturalWidth)).toBeGreaterThan(
     0,
   );
-  await page.getByRole("link", { name: "Get started" }).click();
+  await page.getByRole("link", { name: "Run the demo" }).click();
   await expect(
     page.getByRole("heading", { name: "Run Besitos", exact: true }),
   ).toBeVisible();

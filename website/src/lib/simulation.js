@@ -1,12 +1,11 @@
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { lanes } from "./site.js";
 
 const vector = (x, y, z) => new THREE.Vector3(x, y, z);
 const metal = (color) =>
-  new THREE.MeshStandardMaterial({ color, roughness: 0.49, metalness: 0.35 });
+  new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0.04 });
 const ink = (color) => new THREE.MeshBasicMaterial({ color });
 
 function buildModel(scene) {
@@ -16,8 +15,8 @@ function buildModel(scene) {
     if (!batches.has(material)) batches.set(material, []);
     batches.get(material).push(geometry);
   }
-  function box(x, y, z, width, height, depth, material, bevel = 0.035) {
-    const geometry = new RoundedBoxGeometry(width, height, depth, 1, bevel);
+  function box(x, y, z, width, height, depth, material, bevel = 0.06) {
+    const geometry = new RoundedBoxGeometry(width, height, depth, 2, bevel);
     part(geometry, material, x, y, z);
   }
   function wire(points, material, radius) {
@@ -33,12 +32,12 @@ function buildModel(scene) {
     );
     return curve;
   }
-  const graphite = metal("#292d3a");
-  const shell = metal("#464e61");
-  const top = metal("#596276");
-  const black = metal("#191e2a");
-  const pins = metal("#a0a9b5");
-  const coral = ink("#ff8876");
+  const graphite = metal("#9d8178");
+  const shell = metal("#debbab");
+  const top = metal("#f0d7c6");
+  const black = metal("#987f72");
+  const pins = metal("#bba697");
+  const coral = ink("#cf827b");
   // The heart sits on a layered worker chip with contacts on all four edges.
   box(0, 0.15, 0, 2.85, 0.3, 2.85, graphite, 0.12);
   box(0, 0.37, 0, 2.56, 0.21, 2.56, shell);
@@ -52,61 +51,31 @@ function buildModel(scene) {
     }
   }
   const hub = new THREE.Group();
-  const outline = [
-    [0, -3],
-    [1, -3],
-    [1, -2],
-    [2, -2],
-    [2, -1],
-    [3, -1],
-    [3, 0],
-    [4, 0],
-    [4, 2],
-    [3, 2],
-    [3, 3],
-    [1, 3],
-    [1, 2],
-    [-1, 2],
-    [-1, 3],
-    [-3, 3],
-    [-3, 2],
-    [-4, 2],
-    [-4, 0],
-    [-3, 0],
-    [-3, -1],
-    [-2, -1],
-    [-2, -2],
-    [-1, -2],
-    [-1, -3],
-  ];
-  const shape = new THREE.Shape(
-    outline.map(([x, y]) => new THREE.Vector2(x * 0.27, y * 0.27)),
-  );
+  const shape = new THREE.Shape();
+  shape.moveTo(0, -0.85);
+  shape.bezierCurveTo(-0.2, -0.7, -1.08, -0.05, -1.08, 0.48);
+  shape.bezierCurveTo(-1.08, 1.04, -0.36, 1.19, 0, 0.65);
+  shape.bezierCurveTo(0.42, 1.22, 1.03, 1.02, 1.03, 0.5);
+  shape.bezierCurveTo(1.03, 0.02, 0.47, -0.53, 0, -0.85);
   const heart = new THREE.Mesh(
     new THREE.ExtrudeGeometry(shape, {
       depth: 0.46,
       bevelEnabled: true,
-      bevelSize: 0.035,
-      bevelThickness: 0.04,
-      bevelSegments: 1,
+      bevelSize: 0.08,
+      bevelThickness: 0.09,
+      bevelSegments: 4,
     }),
     [
       new THREE.MeshStandardMaterial({
-        color: "#ff8475",
-        emissive: "#ef5847",
-        emissiveIntensity: 0.3,
+        color: "#c95868",
+        emissive: "#b34156",
+        emissiveIntensity: 0.12,
       }),
-      metal("#ce5260"),
+      metal("#b75564"),
     ],
   );
   hub.add(heart);
-  const gleam = new THREE.Mesh(
-    new THREE.BoxGeometry(0.39, 0.13, 0.02),
-    ink("#ffc2af"),
-  );
-  gleam.position.set(-0.49, 0.62, 0.51);
-  hub.add(gleam);
-  hub.rotation.y = 0.3;
+  hub.rotation.set(-0.08, 0.24, -0.16);
   hub.position.y = 1.95;
   scene.add(hub);
 
@@ -199,37 +168,45 @@ export function start() {
     return;
   }
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight("#f4f4ff", "#45415a", 2.3));
-  const key = new THREE.DirectionalLight("#fff1e0", 3.4);
+  scene.add(new THREE.HemisphereLight("#f4f4ff", "#bb9e86", 1.6));
+  const key = new THREE.DirectionalLight("#fff3df", 2.1);
   key.position.set(-4, 9, 6);
   scene.add(key);
-  const rim = new THREE.DirectionalLight("#969dff", 1.9);
+  const rim = new THREE.DirectionalLight("#ffdddd", 1.1);
   rim.position.set(3, 5, -4);
   scene.add(rim);
 
   const { hub, streams, anchors } = buildModel(scene);
-  const grid = new THREE.GridHelper(40, 56, "#667180", "#667180");
-  grid.position.y = -0.02;
-  grid.material.transparent = true;
-  grid.material.opacity = 0.13;
-  scene.add(grid);
+  // Soft contact shadows ground the five stacks on the same surface.
+  const stamp = document.createElement("canvas");
+  stamp.width = stamp.height = 64;
+  const context = stamp.getContext("2d");
+  const shade = context.createRadialGradient(32, 32, 3, 32, 32, 32);
+  shade.addColorStop(0, "rgba(91, 48, 34, 0.32)");
+  shade.addColorStop(1, "rgba(91, 48, 34, 0)");
+  context.fillStyle = shade;
+  context.fillRect(0, 0, 64, 64);
+  const shadow = new THREE.MeshBasicMaterial({
+    map: new THREE.CanvasTexture(stamp),
+    transparent: true,
+    depthWrite: false,
+  });
+  const plane = new THREE.PlaneGeometry(1, 1);
+  function ground(x, z, width) {
+    const patch = new THREE.Mesh(plane, shadow);
+    patch.rotation.x = -Math.PI / 2;
+    patch.position.set(x + 0.16, -0.02, z - 0.12);
+    patch.scale.setScalar(width);
+    scene.add(patch);
+  }
+  ground(0, 0, 5.2);
+  anchors.forEach((anchor) => ground(anchor.x, anchor.z, 3.2));
   const canvas = renderer.domElement;
-  canvas.setAttribute(
-    "aria-label",
-    "Queue network. Use left and right arrow keys to rotate.",
-  );
-  canvas.tabIndex = 0;
+  canvas.setAttribute("aria-hidden", "true");
   stage.prepend(canvas);
   const camera = new THREE.OrthographicCamera(-6, 6, 4, -4, 0.1, 100);
   camera.position.set(8.5, 9.5, 12);
-  const controls = new OrbitControls(camera, canvas);
-  controls.target.set(0, 0.66, 0);
-  controls.enablePan = false;
-  controls.enableZoom = false;
-  controls.minPolarAngle = Math.PI * 0.13;
-  controls.maxPolarAngle = Math.PI * 0.41;
-  controls.update();
-  controls.saveState();
+  camera.lookAt(0, 0.66, 0);
 
   const labels = [...stage.querySelectorAll(".node-label")];
   const projection = new THREE.Vector3();
@@ -254,18 +231,6 @@ export function start() {
     renderer.setSize(width, height, false);
     render();
   }
-  controls.addEventListener("change", render);
-  canvas.addEventListener("keydown", (event) => {
-    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-    event.preventDefault();
-    const offset = camera.position.clone().sub(controls.target);
-    offset.applyAxisAngle(
-      vector(0, 1, 0),
-      event.key === "ArrowLeft" ? -0.18 : 0.18,
-    );
-    camera.position.copy(offset).add(controls.target);
-    controls.update();
-  });
   let selected = -1;
   function inspect(index) {
     selected = index;
@@ -275,18 +240,13 @@ export function start() {
     });
     document.querySelector("#queue-detail").textContent =
       selected < 0
-        ? "Drag to orbit"
+        ? "Four queues feed one worker."
         : lanes[selected].name + " · " + lanes[selected].task;
     render();
   }
   labels.forEach((label, i) =>
     label.addEventListener("click", () => inspect(selected === i ? -1 : i)),
   );
-  document.querySelector("#reset-view").addEventListener("click", () => {
-    controls.reset();
-    inspect(-1);
-  });
-
   const playback = document.querySelector("#playback");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let playing = !motion.matches;
@@ -332,6 +292,6 @@ export function start() {
   );
   resize();
   figure.classList.add("ready");
-  figure.querySelector(".sim-tools").hidden = false;
+  playback.hidden = false;
   update();
 }
